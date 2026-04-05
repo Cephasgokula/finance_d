@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop-grid"></div>
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+
+    <main class="shell">
+      <section id="authView" class="screen auth-screen">
+        <div class="hero-shell">
+          <div class="hero-copy panel">
+            <p class="eyebrow">Finance Operations Workspace</p>
+            <h1>Admin-managed access, cleaner controls, faster testing.</h1>
+            <p class="lede">
+              Sign in as admin, create analysts and viewers, seed records instantly,
+              and verify the password-change gate on first login for non-admin users.
+            </p>
+
+            <div class="hero-badges">
+              <span class="pill">Role-aware navigation</span>
+              <span class="pill">Admin record CRUD</span>
+              <span class="pill">Seeded sample data</span>
+            </div>
+          </div>
+
+          <div class="credential-stack">
+            <article class="credential-card panel">
+              <span class="section-label">Admin</span>
+              <strong>admin@company.com</strong>
+              <span>Password: admin123</span>
+            </article>
+            <article class="credential-card panel">
+              <span class="section-label">Analyst</span>
+              <strong>analyst@company.com</strong>
+              <span>Password: analyst123</span>
+            </article>
+            <article class="credential-card panel">
+              <span class="section-label">Viewer</span>
+              <strong>viewer@company.com</strong>
+              <span>Password: viewer123</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="login-shell panel">
+          <div class="login-heading">
+            <p class="eyebrow">Sign In</p>
+            <h2>Access the workspace</h2>
+            <p class="muted">Use the seeded admin account or a user created by admin.</p>
+          </div>
+
+          <form id="loginForm" class="stack">
+            <label class="field">
+              <span>Email</span>
+              <input
+                id="loginEmail"
+                type="email"
+                name="email"
+                value="admin@company.com"
+                autocomplete="username"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <input
+                id="loginPassword"
+                type="password"
+                name="password"
+                value="admin123"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+
+            <button id="loginButton" class="button button-primary" type="submit">
+              Enter Dashboard
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section id="passwordView" class="screen hidden">
+        <div class="password-shell panel">
+          <p class="eyebrow">Security Step</p>
+          <h2>Change your temporary password</h2>
+          <p class="muted">
+            Analyst and viewer accounts must create a new password before entering the workspace.
+          </p>
+
+          <form id="changePasswordForm" class="stack">
+            <label class="field">
+              <span>Current temporary password</span>
+              <input
+                id="currentPassword"
+                type="password"
+                name="currentPassword"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>New password</span>
+              <input
+                id="newPassword"
+                type="password"
+                name="newPassword"
+                autocomplete="new-password"
+                minlength="8"
+                required
+              />
+            </label>
+
+            <button class="button button-primary" type="submit">
+              Save New Password
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section id="appView" class="screen hidden">
+        <div class="workspace">
+          <header class="topbar panel">
+            <div>
+              <p class="eyebrow">Finance Dashboard</p>
+              <h2 id="welcomeTitle">Control center</h2>
+            </div>
+
+            <div class="topbar-actions">
+              <div class="identity-card">
+                <span id="userName">User</span>
+                <span id="userRole" class="role-pill">ROLE</span>
+              </div>
+              <button id="logoutButton" class="button button-secondary" type="button">
+                Logout
+              </button>
+            </div>
+          </header>
+
+          <nav id="navBar" class="nav-rail panel" aria-label="Primary"></nav>
+
+          <section id="dashboardPage" class="page hidden"></section>
+          <section id="recordsPage" class="page hidden"></section>
+          <section id="usersPage" class="page hidden"></section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="userModal" class="modal">
+      <div class="modal-shell panel">
+        <button id="closeModalButton" class="modal-close" type="button" aria-label="Close">
+          ×
+        </button>
+
+        <div id="createUserPane" class="modal-pane hidden">
+          <p class="eyebrow">New User</p>
+          <h3>Create analyst or viewer access</h3>
+          <p class="muted">
+            Generated temporary passwords will trigger the forced change-password flow on first login.
+          </p>
+
+          <form id="createUserForm" class="stack">
+            <label class="field">
+              <span>Name</span>
+              <input id="newUserName" name="name" required />
+            </label>
+
+            <label class="field">
+              <span>Email</span>
+              <input id="newUserEmail" name="email" type="email" required />
+            </label>
+
+            <label class="field">
+              <span>Role</span>
+              <select id="newUserRole" name="role">
+                <option value="ANALYST">Analyst</option>
+                <option value="VIEWER">Viewer</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Temporary password</span>
+              <div class="input-row">
+                <input id="newUserPassword" name="password" required />
+                <button id="regeneratePasswordButton" class="button button-ghost" type="button">
+                  Regenerate
+                </button>
+              </div>
+            </label>
+
+            <button class="button button-primary" type="submit">Create User</button>
+          </form>
+        </div>
+
+        <div id="resetPasswordPane" class="modal-pane hidden">
+          <p class="eyebrow">Reset Password</p>
+          <h3 id="resetUserTitle">Reset temporary password</h3>
+          <p class="muted">
+            Analysts and viewers will still be asked to rotate this password immediately after login.
+          </p>
+
+          <form id="resetPasswordForm" class="stack">
+            <label class="field">
+              <span>Temporary password</span>
+              <div class="input-row">
+                <input id="resetPasswordInput" name="temporaryPassword" required />
+                <button id="regenerateResetPasswordButton" class="button button-ghost" type="button">
+                  Regenerate
+                </button>
+              </div>
+            </label>
+
+            <button class="button button-primary" type="submit">Apply Reset</button>
+          </form>
+
+          <div id="resetResult" class="result-card hidden">
+            <span class="section-label">Temporary password</span>
+            <strong id="resetResultPassword"></strong>
+            <button id="copyResetPasswordButton" class="button button-secondary" type="button">
+              Copy Password
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="recordModal" class="modal">
+      <div class="modal-shell panel">
+        <button id="closeRecordModalButton" class="modal-close" type="button" aria-label="Close">
+          ×
+        </button>
+
+        <div class="modal-pane">
+          <p id="recordModalEyebrow" class="eyebrow">Record</p>
+          <h3 id="recordModalTitle">Create financial record</h3>
+          <p class="muted">
+            Admin can create, update, and soft-delete records. Analysts can review the live ledger.
+          </p>
+
+          <form id="recordForm" class="stack">
+            <div class="split-fields">
+              <label class="field">
+                <span>Amount</span>
+                <input id="recordAmount" name="amount" type="number" min="0.01" step="0.01" required />
+              </label>
+
+              <label class="field">
+                <span>Type</span>
+                <select id="recordType" name="type">
+                  <option value="INCOME">Income</option>
+                  <option value="EXPENSE">Expense</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="split-fields">
+              <label class="field">
+                <span>Category</span>
+                <select id="recordCategory" name="category" required></select>
+              </label>
+
+              <label class="field">
+                <span>Date</span>
+                <input id="recordDate" name="date" type="date" required />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Description</span>
+              <textarea id="recordDescription" name="description" rows="4"></textarea>
+            </label>
+
+            <button id="saveRecordButton" class="button button-primary" type="submit">
+              Save Record
+            </button>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
